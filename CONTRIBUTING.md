@@ -12,7 +12,7 @@
 
 ## 开发流程
 
-1. 从最新 `main` 创建短期任务分支，例如 `fix/windows-keychain` 或 `feat/sftp-resume`；
+1. 从最新 `main` 创建短期任务分支，格式为 `{type}/{issue-number}-{slug}`，例如 `fix/456-windows-keychain` 或 `feat/123-sftp-resume`；`feat`、`fix`、`refactor`、`perf`、`test` 必须携带 Issue 编号，完整规则见[开发规范](docs/development.md)；
 2. 先阅读入口、调用链、测试和相关文档，再做最小完整变更；
 3. 保持前端 `app -> features -> shared` 和 Rust `desktop -> application -> domain` 的依赖方向；
 4. 新增行为补充测试，Bug 修复原则上补充回归测试；
@@ -56,6 +56,6 @@ Pull Request 应说明：
 - 关键实现和安全边界；
 - 已执行的静态检查、自动测试、构建和真实运行；
 - 未验证的平台、环境或场景；
-- 关联 Issue，未完成全部验收时使用 `Refs #123`，完成时才使用 `Closes #123`；缺陷与非平凡功能默认 Issue 先行，Pull Request 合并后在关联 Issue 上记录修复 commit 与验证进展，验收证据齐备后才关闭 Issue。
+- 关联 Issue，未完成全部验收时使用 `Refs #123`，完成时才使用 `Closes #123`；缺陷、非平凡功能与重构、性能、测试专项必须 Issue 先行（琐碎改动可豁免，但需在 Pull Request 中说明原因），Pull Request 合并后在关联 Issue 上记录修复 commit 与验证进展，验收证据齐备后才关闭 Issue。
 
 更完整的分支、提交、语言、Issue 闭环与合并规则只在[开发规范](docs/development.md)中维护。
