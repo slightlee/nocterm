@@ -94,10 +94,9 @@
   background: var(--sidebar-item-selected);
 }
 
-.navigationFooter {
-  padding: 12px;
-  margin-top: auto;
-  border-top: 1px solid var(--border-primary);
+.navigationBack {
+  flex: none;
+  padding: 8px 12px 0;
 }
 
 .workspaceLink {
@@ -111,14 +110,11 @@
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
-  transition:
-    color var(--dur-normal) var(--ease-out),
-    background var(--dur-normal) var(--ease-out);
+  transition: color var(--dur-normal) var(--ease-out);
 }
 
 .workspaceLink:hover {
   color: var(--text-primary);
-  background: var(--sidebar-item-hover);
 }
 
 .workspaceLink:focus-visible {

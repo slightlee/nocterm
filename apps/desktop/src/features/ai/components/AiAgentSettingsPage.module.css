@@ -8,6 +8,10 @@
 }
 
 .pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -15,12 +19,6 @@
   margin: 0;
   font-size: 18px;
   font-weight: 650;
-}
-
-.pageHeader p {
-  margin: 8px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
 }
 
 .workspace {
@@ -159,14 +157,26 @@
 }
 
 .orderButton,
-.iconButton,
-.refreshButton {
+.iconButton {
   display: grid;
   width: 25px;
   height: 25px;
   flex: none;
   place-items: center;
   color: var(--text-tertiary);
+  border-radius: 4px;
+}
+
+.refreshButton {
+  display: inline-flex;
+  min-height: 30px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
   border-radius: 4px;
 }
 
@@ -185,9 +195,11 @@
 .orderButtons svg,
 .iconButton svg,
 .refreshButton svg,
+.addModelButton svg,
 .search svg {
   width: 14px;
   height: 14px;
+  flex: none;
   fill: none;
   stroke: currentcolor;
   stroke-linecap: round;
@@ -235,22 +247,25 @@
 
 .modelHeader {
   display: flex;
-  align-items: baseline;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+/* 数量归属列表标题，操作独立靠右；搜索单独占行，避免统计与操作挤占输入空间。 */
+.modelHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .modelHeader h3 {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-}
-
-.modelMeta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .hint {
@@ -260,37 +275,22 @@
   line-height: 1.5;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.toolbarActions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.toolbarActions > span {
+.modelCount {
   color: var(--text-tertiary);
-  font-size: 11px;
-  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .search {
   display: flex;
-  min-width: 140px;
-  max-width: 400px;
-  height: 30px;
-  flex: 0 1 400px;
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  flex: none;
   align-items: center;
   gap: 7px;
   padding: 0 9px;
+  margin-bottom: 12px;
   color: var(--text-tertiary);
   background: var(--bg-secondary);
   border: 1px solid var(--border-primary);
@@ -310,7 +310,10 @@
 }
 
 .addModelButton {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 4px;
   padding: 5px 0;
   color: var(--text-secondary);
   font-size: 11px;
