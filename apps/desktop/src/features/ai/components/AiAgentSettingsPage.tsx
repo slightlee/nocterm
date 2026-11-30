@@ -25,7 +25,6 @@ function AgentIdentity({ provider }: { provider: AiProvider }) {
 
   useEffect(() => {
     if (!isDesktopRuntime()) return;
-    void refreshModelCatalog(provider.id);
     void refreshProviderVersion(provider.id);
   }, [provider.id]);
 
@@ -173,12 +172,19 @@ function ModelSettings({
       )
     : allModels;
 
-  // Agent 列表负责自动探测；手动刷新复用同一请求，切换页面不会取消其他订阅。
+  useEffect(() => {
+    if (!isDesktopRuntime()) return;
+    // 目录协议探测明显重于 --version；只为当前面板加载，避免进入页面时争抢三个版本探测。
+    void refreshModelCatalog(provider.id);
+  }, [provider.id]);
+
+  // 手动刷新复用同一目录请求；版本若正被旧探测占用，会在其结束后补做一次强制探测。
   const refresh = async () => {
     setRefreshing(true);
     await Promise.all([
       refreshModelCatalog(provider.id, { force: true }),
-      refreshProviderVersion(provider.id, true),
+      // 版本展示位于全局 Agent 列表；无论当前选中谁，刷新都应重新核对全部可见版本。
+      ...AI_PROVIDERS.map(({ id }) => refreshProviderVersion(id, true)),
     ]);
     setRefreshing(false);
   };
@@ -213,10 +219,10 @@ function ModelSettings({
           <button
             className={styles.refreshButton}
             type="button"
-            aria-label="重新检测模型与 CLI 版本"
+            aria-label="重新检测当前模型目录与全部 CLI 版本"
             disabled={!isDesktopRuntime() || refreshing}
             onClick={() => void refresh()}
-            title={refreshing ? '正在检测' : '重新检测模型与 CLI 版本'}
+            title={refreshing ? '正在检测' : '重新检测当前模型目录与全部 CLI 版本'}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 7v5h-5M4 17v-5h5" />

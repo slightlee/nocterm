@@ -108,7 +108,7 @@ describe('Provider 模型目录缓存', () => {
     expect(mocks.invoke).toHaveBeenCalledTimes(2);
   });
 
-  it('settings version probes share pending work and preserve concurrent catalog results', async () => {
+  it('settings version probes preserve catalog results and force refresh queues behind stale work', async () => {
     const { refreshProviderVersion, refreshModelCatalog, getModelCatalogSnapshot } =
       await import('./ai-model-catalog');
     let resolveVersion!: (value: string) => void;
@@ -118,20 +118,23 @@ describe('Provider 模型目录缓存', () => {
       })
     );
     const pending = refreshProviderVersion('codex');
-    expect(refreshProviderVersion('codex', true)).toBe(pending);
+    const forced = refreshProviderVersion('codex', true);
+    expect(forced).not.toBe(pending);
+    expect(refreshProviderVersion('codex', true)).toBe(forced);
     mocks.invoke.mockResolvedValueOnce(['model']);
     await refreshModelCatalog('codex');
+    mocks.invoke.mockResolvedValueOnce('0.172.0');
     resolveVersion('0.171.0');
-    await pending;
+    await forced;
     expect(getModelCatalogSnapshot('codex')).toMatchObject({
       models: parseModelCatalog(['model']),
-      cliVersion: '0.171.0',
+      cliVersion: '0.172.0',
     });
     await refreshProviderVersion('codex');
-    expect(mocks.invoke).toHaveBeenCalledTimes(2);
+    expect(mocks.invoke).toHaveBeenCalledTimes(3);
     mocks.invoke.mockResolvedValueOnce(['new-model']);
     await refreshModelCatalog('codex', { force: true });
-    expect(getModelCatalogSnapshot('codex').cliVersion).toBe('0.171.0');
+    expect(getModelCatalogSnapshot('codex').cliVersion).toBe('0.172.0');
     mocks.invoke.mockResolvedValueOnce('not a version');
     await refreshProviderVersion('codex', true);
     expect(getModelCatalogSnapshot('codex')).toMatchObject({
@@ -139,7 +142,7 @@ describe('Provider 模型目录缓存', () => {
       cliVersion: null,
     });
     await refreshProviderVersion('codex');
-    expect(mocks.invoke).toHaveBeenCalledTimes(4);
+    expect(mocks.invoke).toHaveBeenCalledTimes(5);
     vi.advanceTimersByTime(30_000);
     mocks.invoke.mockResolvedValueOnce('0.172.0');
     await refreshProviderVersion('codex');

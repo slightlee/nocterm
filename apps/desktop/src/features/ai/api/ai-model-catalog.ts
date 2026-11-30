@@ -29,6 +29,7 @@ interface CatalogEntry {
   refreshAfter: number;
   pending?: Promise<CatalogSnapshot>;
   versionPending?: Promise<void>;
+  versionForcePending?: Promise<void>;
   versionRefreshAfter?: number;
   listeners: Set<() => void>;
 }
@@ -159,7 +160,16 @@ export function refreshModelCatalog(
 /** 版本仅由设置页请求，独立于目录失败；并发合并与短期缓存避免重复启动 --version。 */
 export function refreshProviderVersion(provider: AiProviderId, force = false): Promise<void> {
   const entry = getEntry(provider);
-  if (entry.versionPending) return entry.versionPending;
+  if (entry.versionPending) {
+    if (!force) return entry.versionPending;
+    // 用户可能在页面初始探测期间升级 CLI。强制刷新必须在旧请求后再读一次，不能复用旧结果。
+    entry.versionForcePending ??= entry.versionPending
+      .then(() => refreshProviderVersion(provider, true))
+      .finally(() => {
+        entry.versionForcePending = undefined;
+      });
+    return entry.versionForcePending;
+  }
   if (!force && Date.now() < (entry.versionRefreshAfter ?? 0)) return Promise.resolve();
   entry.versionPending = invoke<unknown>('ai_provider_version', { provider })
     .then((value) => {
