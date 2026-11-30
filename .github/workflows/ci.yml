@@ -24,6 +24,12 @@ jobs:
           fetch-depth: 0
           # 手动重验从受保护 main 获取最新门禁；Tag push 仍检出事件对应的不可变源码。
           ref: ${{ github.ref }}
+      # 分支名由不同 AI Agent 与人工共同产生，此处机器强制 development.md 第 5 节的命名规则。
+      - name: Validate pull request branch name
+        if: github.event_name == 'pull_request'
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: node scripts/check-pr-branch-name.mjs
       # actions/checkout 可能把本地 Tag 引用保留为解引用后的提交。
       # 显式取回远端 Tag 对象，确保 annotated tag 门禁检查真实发布证据。
       - name: Fetch annotated release tag

@@ -56,4 +56,40 @@ describe('repository governance contract', () => {
     assert.match(releaseGuide, /每个准备分发的候选版本必须创建或维护一条“发布验收”Issue/);
     assert.match(releaseGuide, /验收 Issue 的关闭不等同于公开发布 Draft/);
   });
+
+  it('enforces issue-first naming, branch format and squash traceability', () => {
+    const ciWorkflow = readText('.github/workflows/ci.yml');
+    const developmentGuide = readText('docs/development.md');
+    const pullRequestTemplate = readText('.github/pull_request_template.md');
+    const contributingGuide = readText('CONTRIBUTING.md');
+
+    assert.match(ciWorkflow, /node scripts\/check-pr-branch-name\.mjs/);
+    assert.match(developmentGuide, /Issue 标题必须使用前缀/);
+    assert.match(developmentGuide, /分支名必须使用/);
+    // 断言容忍 Markdown 手工换行，避免段落重排破坏契约。
+    assert.match(developmentGuide, /禁止通过 CLI 或 API 显式覆盖提交\s*标题/);
+    assert.match(developmentGuide, /开展重构、性能与测试专项/);
+    assert.match(pullRequestTemplate, /沉淀教训/);
+    assert.match(contributingGuide, /fix\/456-windows-keychain/);
+    assert.match(contributingGuide, /必须 Issue 先行/);
+  });
+
+  it('allows unsigned stable distribution with mandatory disclosure', () => {
+    const releaseGuide = readText('docs/release-process.md');
+
+    // 断言容忍 Markdown 手工换行，避免段落重排破坏契约。
+    assert.match(releaseGuide, /未签名安装包允许作为正式\s*分发/);
+    assert.match(releaseGuide, /不得引导用户整体停用 Gatekeeper/);
+    assert.match(releaseGuide, /签名与公证状态/);
+    assert.match(releaseGuide, /支持的升级起点/);
+  });
+
+  it('gates agent GitHub write operations behind the four-step flow', () => {
+    const agentsGuide = readText('AGENTS.md');
+
+    assert.match(agentsGuide, /未经用户明确要求，不创建、评论、编辑或关闭 Issue 与 Pull Request/);
+    assert.match(agentsGuide, /不执行任何对外可见的 GitHub 写操作/);
+    assert.match(agentsGuide, /四步流程/);
+    assert.match(agentsGuide, /Agent 不得自行裁量/);
+  });
 });
