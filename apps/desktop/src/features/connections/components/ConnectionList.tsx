@@ -362,9 +362,7 @@ export function ConnectionList({ mode = 'terminal' }: { mode?: 'terminal' | 'sft
               </svg>
               <span className={styles.emptyText}>{query ? '没有匹配的连接' : '暂无连接'}</span>
               <span className={styles.emptyHint}>
-                {query
-                  ? '尝试使用其他名称或主机地址'
-                  : '点击“服务器”右侧 +，或从中间空态添加远程服务器'}
+                {query ? '尝试使用其他名称或主机地址' : '点击“服务器”右侧 + 添加远程服务器'}
               </span>
             </div>
           ) : (

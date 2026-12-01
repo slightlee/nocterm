@@ -72,24 +72,25 @@ describe('terminal theme CSS scope', () => {
     expect(hoverTabRule).not.toContain('var(--bg-');
   });
 
-  it('keeps the empty terminal workspace on the selected terminal palette', () => {
+  it('uses the application surface for empty guidance without changing terminal palettes', () => {
     const terminalAreaRule = terminalWorkspaceCss.match(/\.terminalArea\s*\{[^}]+\}/u)?.[0];
-    const emptyIconRule = terminalWorkspaceCss.match(/\.emptyIcon\s*\{[^}]+\}/u)?.[0];
-    const emptyTitleRule = terminalWorkspaceCss.match(/\.emptyTitle\s*\{[^}]+\}/u)?.[0];
-    const emptyDescRule = terminalWorkspaceCss.match(/\.emptyDesc\s*\{[^}]+\}/u)?.[0];
-    const secondaryButtonRule = terminalWorkspaceCss.match(
-      /^\.emptySecondaryBtn\s*\{\s*color:[^}]+\}/mu
+    const emptyStateRule = terminalWorkspaceCss.match(/\.emptyState\s*\{[^}]+\}/u)?.[0];
+
+    // 空态是应用引导；真实终端仍保留自选配色，不能为还原设计稿改动整个工作区。
+    expect(terminalAreaRule).toContain('background: var(--term)');
+    expect(emptyStateRule).toContain('background: var(--bg-primary)');
+    expect(emptyStateRule).not.toContain('var(--term');
+  });
+
+  it('aligns empty guidance only while the AI panel is side by side', () => {
+    const alignedRule = terminalWorkspaceCss.match(/\.emptyStateAiAligned\s*\{[^}]+\}/u)?.[0];
+    const narrowLayout = terminalWorkspaceCss.match(
+      /@media \(width <= 860px\)\s*\{[\s\S]+?\n\}/u
     )?.[0];
 
-    expect(terminalAreaRule).toContain('background: var(--term)');
-    expect(emptyIconRule).toContain('color: var(--term-muted)');
-    expect(emptyTitleRule).toContain('color: var(--term-text)');
-    expect(emptyDescRule).toContain('color: var(--term-muted)');
-    expect(secondaryButtonRule).toContain('border: 1px solid var(--term-border)');
-    expect(
-      [terminalAreaRule, emptyIconRule, emptyTitleRule, emptyDescRule, secondaryButtonRule].join(
-        '\n'
-      )
-    ).not.toMatch(/var\(--(?:bg|text|border)-/u);
+    expect(alignedRule).toContain('transform: translateY(-46px)');
+    expect(narrowLayout).toContain('.emptyStateAiAligned {');
+    expect(narrowLayout).not.toContain('> :first-child');
+    expect(narrowLayout).toContain('transform: none');
   });
 });

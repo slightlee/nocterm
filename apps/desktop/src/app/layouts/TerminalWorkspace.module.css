@@ -884,91 +884,25 @@
   background: color-mix(in srgb, var(--term-panel) 88%, var(--term-text));
 }
 
+/* 未打开终端时属于应用引导界面；独立终端配色只保留给实际会话及标签栏。 */
 .emptyState {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 24px;
-  text-align: center;
+  overflow: auto;
+  background: var(--bg-primary);
 }
 
-.emptyIcon {
-  width: 42px;
-  height: 42px;
-  margin-bottom: 14px;
-  color: var(--term-muted);
-  opacity: 0.5;
+/* 并排 AI 面板的输入器压缩了会话区；只在该布局中对齐两侧空态的视觉基线。 */
+.emptyStateAiAligned {
+  transform: translateY(-46px);
 }
 
-.emptyTitle {
-  margin-bottom: 7px;
-  color: var(--term-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.emptyDesc {
-  max-width: 320px;
-  margin-bottom: 18px;
-  color: var(--term-muted);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.emptyActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.emptyPrimaryBtn,
-.emptySecondaryBtn {
-  display: inline-flex;
-  height: 34px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 14px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.emptyPrimaryBtn {
-  color: var(--term-text);
-  background: var(--term-panel);
-  border: 1px solid var(--term-border);
-  box-shadow: var(--shadow-sm);
-}
-
-.emptySecondaryBtn {
-  color: var(--term-muted);
-  background: transparent;
-  border: 1px solid var(--term-border);
-}
-
-.emptySecondaryBtn:hover {
-  color: var(--term-text);
-  background: color-mix(in srgb, var(--term-panel) 82%, var(--term-text));
-}
-
-.emptyPrimaryBtn svg,
-.emptySecondaryBtn svg {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2;
+@media (width <= 860px) {
+  /* 窄窗口下 AI 面板覆盖工作区，不再存在需要对齐的并排空态。 */
+  .emptyStateAiAligned {
+    transform: none;
+  }
 }
 
 @keyframes terminal-spin {

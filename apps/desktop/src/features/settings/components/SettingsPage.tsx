@@ -16,6 +16,15 @@ export function SettingsPage() {
       >
         {/* macOS 的系统红绿灯覆盖在 WebView 顶部；Windows 已有独立标题栏。 */}
         <div aria-hidden="true" className={styles.windowInset} />
+        <div className={styles.navigationBack}>
+          <Link className={styles.workspaceLink} to="/connections">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="m9 5-5 5 5 5" />
+              <path d="M4.5 10H16" />
+            </svg>
+            <span>返回应用</span>
+          </Link>
+        </div>
         <header className={styles.navigationHeader}>
           <h1>设置</h1>
         </header>
@@ -72,15 +81,6 @@ export function SettingsPage() {
             <span>关于</span>
           </NavLink>
         </nav>
-        <div className={styles.navigationFooter}>
-          <Link className={styles.workspaceLink} to="/connections">
-            <svg aria-hidden="true" viewBox="0 0 20 20">
-              <path d="m9 5-5 5 5 5" />
-              <path d="M4.5 10H16" />
-            </svg>
-            <span>返回工作区</span>
-          </Link>
-        </div>
       </aside>
       <div className={styles.content}>
         <Outlet />

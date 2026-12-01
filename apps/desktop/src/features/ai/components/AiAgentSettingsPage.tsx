@@ -9,7 +9,11 @@ import {
   setAiModelEnabled,
   setAiProviderEnabled,
 } from '../api/ai-agent-preferences';
-import { refreshModelCatalog, refreshProviderVersion } from '../api/ai-model-catalog';
+import {
+  refreshAllProviders,
+  refreshModelCatalog,
+  refreshProviderVersion,
+} from '../api/ai-model-catalog';
 import { useAiAgentPreferences } from '../hooks/use-ai-agent-preferences';
 import { useAiModelCatalog } from '../hooks/use-ai-model-catalog';
 import { applyModelPreferences } from '../model/ai-agent-preferences';
@@ -57,7 +61,18 @@ export function AiAgentSettingsPage() {
     .filter((provider): provider is AiProvider => provider !== undefined);
   const [selected, setSelected] = useState<AiProviderId>(providers[0]?.id ?? 'codex');
   const [feedback, setFeedback] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const activeProvider = providers.find(({ id }) => id === selected) ?? providers[0];
+
+  // 刷新归页面所有；切换右侧面板不能重置全局检测状态或缩小检测范围。
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshAllProviders();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const change = (action: () => void): boolean => {
     try {
@@ -73,10 +88,22 @@ export function AiAgentSettingsPage() {
   return (
     <section className={styles.page}>
       <header className={styles.pageHeader}>
-        <div>
-          <h2>智能体</h2>
-          <p>选择要显示的 Agent 和模型，按使用习惯排列。</p>
-        </div>
+        <h2>智能体</h2>
+        <button
+          className={styles.refreshButton}
+          type="button"
+          aria-label="重新检测全部 Agent 的版本和模型"
+          aria-busy={refreshing}
+          disabled={!isDesktopRuntime() || refreshing}
+          onClick={() => void refresh()}
+          title="重新检测全部 Agent 的版本和模型"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 7v5h-5M4 17v-5h5" />
+            <path d="M6.1 8.2A7 7 0 0 1 18.5 7M17.9 15.8A7 7 0 0 1 5.5 17" />
+          </svg>
+          <span>{refreshing ? '正在检测…' : '重新检测'}</span>
+        </button>
       </header>
 
       <div className={styles.workspace}>
@@ -150,7 +177,6 @@ function ModelSettings({
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
   const [adding, setAdding] = useState(false);
   const addTrigger = useRef<HTMLButtonElement>(null);
   const allModels = useMemo(
@@ -178,16 +204,6 @@ function ModelSettings({
     void refreshModelCatalog(provider.id);
   }, [provider.id]);
 
-  // 手动刷新复用同一目录请求；版本若正被旧探测占用，会在其结束后补做一次强制探测。
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.all([
-      refreshModelCatalog(provider.id, { force: true }),
-      // 版本展示位于全局 Agent 列表；无论当前选中谁，刷新都应重新核对全部可见版本。
-      ...AI_PROVIDERS.map(({ id }) => refreshProviderVersion(id, true)),
-    ]);
-    setRefreshing(false);
-  };
   const addModel = () => {
     const id = draft.trim();
     if (!isModelId(id)) {
@@ -214,27 +230,25 @@ function ModelSettings({
   return (
     <section className={styles.modelPane} aria-labelledby={`agent-${provider.id}`}>
       <header className={styles.modelHeader}>
-        <h3 id={`agent-${provider.id}`}>模型</h3>
-        <div className={styles.modelMeta}>
-          <button
-            className={styles.refreshButton}
-            type="button"
-            aria-label="重新检测当前模型目录与全部 CLI 版本"
-            disabled={!isDesktopRuntime() || refreshing}
-            onClick={() => void refresh()}
-            title={refreshing ? '正在检测' : '重新检测当前模型目录与全部 CLI 版本'}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 7v5h-5M4 17v-5h5" />
-              <path d="M6.1 8.2A7 7 0 0 1 18.5 7M17.9 15.8A7 7 0 0 1 5.5 17" />
-            </svg>
-          </button>
-          {catalog.refreshedAt && (
-            <span className={styles.muted}>
-              最近检测 {new Date(catalog.refreshedAt).toLocaleTimeString()}
-            </span>
-          )}
+        <div className={styles.modelHeading}>
+          <h3 id={`agent-${provider.id}`}>模型</h3>
+          <span className={styles.modelCount} aria-label={`${allModels.length} 个模型`}>
+            {allModels.length}
+          </span>
         </div>
+        <button
+          ref={addTrigger}
+          type="button"
+          className={styles.addModelButton}
+          aria-expanded={adding}
+          aria-controls={`custom-${provider.id}`}
+          onClick={() => setAdding(!adding)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>添加自定义模型</span>
+        </button>
       </header>
 
       {catalog.error && (
@@ -245,33 +259,18 @@ function ModelSettings({
         </p>
       )}
 
-      <div className={styles.toolbar}>
-        <label className={styles.search}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 4.5 4.5" />
-          </svg>
-          <input
-            aria-label={`搜索 ${provider.name} 模型`}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索名称或模型 ID"
-          />
-        </label>
-        <div className={styles.toolbarActions}>
-          <span>{allModels.length} 个模型</span>
-          <button
-            ref={addTrigger}
-            type="button"
-            className={styles.addModelButton}
-            aria-expanded={adding}
-            aria-controls={`custom-${provider.id}`}
-            onClick={() => setAdding(!adding)}
-          >
-            + 添加自定义模型
-          </button>
-        </div>
-      </div>
+      <label className={styles.search}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <input
+          aria-label={`搜索 ${provider.name} 模型`}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="搜索名称或模型 ID"
+        />
+      </label>
 
       {adding && (
         <form

@@ -108,6 +108,135 @@ describe('Provider 模型目录缓存', () => {
     expect(mocks.invoke).toHaveBeenCalledTimes(2);
   });
 
+  it('全局检测绕过全部 Agent 的版本和目录缓存，并通知未选中项的订阅者', async () => {
+    const {
+      refreshAllProviders,
+      refreshModelCatalog,
+      refreshProviderVersion,
+      getModelCatalogSnapshot,
+      subscribeModelCatalog,
+    } = await import('./ai-model-catalog');
+    const providers = ['codex', 'claude-code', 'grok'] as const;
+    let updated = false;
+    mocks.invoke.mockImplementation((command: string, { provider }: { provider: string }) =>
+      Promise.resolve(
+        command === 'ai_provider_version'
+          ? updated
+            ? '2.0.0'
+            : '1.0.0'
+          : {
+              models: [`${provider}-${updated ? 'new' : 'old'}`],
+              ...(updated ? {} : { access: 'customEndpoint' }),
+            }
+      )
+    );
+    await Promise.all(
+      providers.flatMap((provider) => [
+        refreshModelCatalog(provider),
+        refreshProviderVersion(provider),
+      ])
+    );
+    const listeners = providers.map((provider) => {
+      const listener = vi.fn();
+      subscribeModelCatalog(provider, listener);
+      return listener;
+    });
+
+    updated = true;
+    await refreshAllProviders();
+    providers.forEach((provider, index) => {
+      expect(getModelCatalogSnapshot(provider)).toMatchObject({
+        models: parseModelCatalog([`${provider}-new`]),
+        cliVersion: '2.0.0',
+        access: undefined,
+      });
+      expect(listeners[index]).toHaveBeenCalled();
+      for (const command of ['ai_provider_models', 'ai_provider_version']) {
+        expect(
+          mocks.invoke.mock.calls.filter(
+            ([name, args]) => name === command && args.provider === provider
+          )
+        ).toHaveLength(2);
+      }
+    });
+    expect(mocks.invoke).toHaveBeenCalledTimes(12);
+  });
+
+  it('重复全局检测共享整轮请求，局部失败不阻断其他 Agent，并等待最慢探测完成', async () => {
+    const { refreshAllProviders, refreshModelCatalog, getModelCatalogSnapshot } =
+      await import('./ai-model-catalog');
+    mocks.invoke.mockResolvedValueOnce(['claude-cached']);
+    await refreshModelCatalog('claude-code');
+    mocks.invoke.mockClear();
+    let resolveGrok!: (value: string[]) => void;
+    mocks.invoke.mockImplementation((command: string, { provider }: { provider: string }) => {
+      if (command === 'ai_provider_models' && provider === 'grok') {
+        return new Promise<string[]>((resolve) => {
+          resolveGrok = resolve;
+        });
+      }
+      if (command === 'ai_provider_models' && provider === 'claude-code') {
+        return Promise.reject('AI_MODEL_CATALOG_TIMEOUT');
+      }
+      if (command === 'ai_provider_version' && provider === 'grok') {
+        return Promise.reject('AI_PROVIDER_VERSION_UNAVAILABLE');
+      }
+      return Promise.resolve(command === 'ai_provider_version' ? '2.0.0' : ['codex-new']);
+    });
+
+    const pending = refreshAllProviders();
+    expect(refreshAllProviders()).toBe(pending);
+    let completed = false;
+    void pending.then(() => {
+      completed = true;
+    });
+    await Promise.resolve();
+    expect(completed).toBe(false);
+    expect(mocks.invoke).toHaveBeenCalledTimes(6);
+    resolveGrok(['grok-new']);
+    await pending;
+    expect(completed).toBe(true);
+    expect(getModelCatalogSnapshot('codex')).toMatchObject({
+      models: parseModelCatalog(['codex-new']),
+      cliVersion: '2.0.0',
+    });
+    expect(getModelCatalogSnapshot('claude-code')).toMatchObject({
+      models: parseModelCatalog(['claude-cached']),
+      cliVersion: '2.0.0',
+      error: 'unavailable',
+    });
+    expect(getModelCatalogSnapshot('grok')).toMatchObject({
+      models: parseModelCatalog(['grok-new']),
+      cliVersion: null,
+    });
+  });
+
+  it('全局检测遇到先前目录探测时，结束后补读一次并保留新目录', async () => {
+    const { refreshAllProviders, refreshModelCatalog, getModelCatalogSnapshot } =
+      await import('./ai-model-catalog');
+    let resolveInitial!: (value: string[]) => void;
+    mocks.invoke.mockReturnValueOnce(
+      new Promise<string[]>((resolve) => {
+        resolveInitial = resolve;
+      })
+    );
+    const initial = refreshModelCatalog('claude-code');
+    mocks.invoke.mockImplementation((command: string) =>
+      Promise.resolve(command === 'ai_provider_version' ? '2.0.0' : ['fresh-model'])
+    );
+    const pending = refreshAllProviders();
+    expect(refreshAllProviders()).toBe(pending);
+    expect(mocks.invoke).toHaveBeenCalledTimes(6);
+    resolveInitial(['stale-model']);
+    await initial;
+    await pending;
+    expect(mocks.invoke).toHaveBeenCalledTimes(7);
+    expect(getModelCatalogSnapshot('claude-code')).toMatchObject({
+      models: parseModelCatalog(['fresh-model']),
+      cliVersion: '2.0.0',
+    });
+  });
+
   it('settings version probes preserve catalog results and force refresh queues behind stale work', async () => {
     const { refreshProviderVersion, refreshModelCatalog, getModelCatalogSnapshot } =
       await import('./ai-model-catalog');

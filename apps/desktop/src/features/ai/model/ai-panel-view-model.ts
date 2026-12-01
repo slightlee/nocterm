@@ -50,13 +50,44 @@ export function resolveAiContextBar(input: AiContextBarInput): {
     }
     if (activeView === 'sftp') return '文件会话 · 暂未接入 AI 执行上下文';
     if (activeSession && activeSessionStatus === 'connected') {
-      return `已连接 ${activeSession.name}，可分析命令、日志与报错`;
+      return `已连接 · ${activeSession.name}`;
     }
     if (activeSessionStatus === 'connecting') return '终端连接中，连接完成后可发送请求';
     if (activeSessionStatus === 'error') return '终端连接异常，请先恢复连接';
-    return '连接终端后，可分析命令、日志与报错';
+    return '未连接终端';
   })();
   return { status, text };
+}
+
+/** 空态只映射已有目标状态，不改变发送权限；文件视图和只读历史不能冒充未连接。 */
+export function resolveAiEmptyState(input: {
+  activeSessionStatus: string;
+  activeView: AiWorkspaceView;
+  targetReady: boolean;
+  targetUnavailableMessage: string;
+  viewingHistory: boolean;
+}): { title: string; description: string } {
+  const { activeSessionStatus, activeView, targetReady, targetUnavailableMessage, viewingHistory } =
+    input;
+  if (viewingHistory) {
+    return { title: '当前会话仅可查看', description: targetUnavailableMessage };
+  }
+  if (activeView === 'sftp') {
+    return { title: '切换到终端后开始对话', description: targetUnavailableMessage };
+  }
+  if (targetReady) {
+    return { title: '我能帮你做什么？', description: '告诉我你想完成的任务' };
+  }
+  if (activeSessionStatus === 'connecting') {
+    return { title: '终端连接中', description: targetUnavailableMessage };
+  }
+  if (activeSessionStatus === 'error' || activeSessionStatus === 'closed') {
+    return { title: '恢复终端连接后继续', description: targetUnavailableMessage };
+  }
+  return {
+    title: '连接终端后开始对话',
+    description: '打开本地终端或连接远程服务器',
+  };
 }
 
 /** 目标不可用原因：composer 的状态提示与提交守卫共用同一文案。 */

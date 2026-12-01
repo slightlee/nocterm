@@ -105,6 +105,14 @@
   --icon-bg-orange: var(--ds-orange-50);
   --icon-bg-purple: var(--ds-purple-50);
 
+  /* 空态插画只继承应用主题，不引用 --term-* 或系统配色媒体查询。 */
+  --empty-illustration-surface: var(--ds-empty-illustration-surface);
+  --empty-illustration-terminal-tint: var(--ds-empty-illustration-terminal-tint);
+  --empty-illustration-chat-tint: var(--ds-empty-illustration-chat-tint);
+  --empty-illustration-outline: var(--ds-empty-illustration-outline);
+  --empty-illustration-dot: var(--ds-empty-illustration-dot);
+  --empty-illustration-accent: var(--ds-empty-illustration-accent);
+
   /* ---- Terminal Theme ---- */
   --term: var(--ds-bg-1);
   --term-panel: var(--ds-term-panel);
@@ -555,6 +563,12 @@
   --icon-bg-red: var(--ds-red-50);
   --icon-bg-orange: var(--ds-orange-50);
   --icon-bg-purple: var(--ds-purple-50);
+  --empty-illustration-surface: var(--ds-empty-illustration-surface);
+  --empty-illustration-terminal-tint: var(--ds-empty-illustration-terminal-tint);
+  --empty-illustration-chat-tint: var(--ds-empty-illustration-chat-tint);
+  --empty-illustration-outline: var(--ds-empty-illustration-outline);
+  --empty-illustration-dot: var(--ds-empty-illustration-dot);
+  --empty-illustration-accent: var(--ds-empty-illustration-accent);
   --term: var(--ds-bg-1);
   --term-panel: var(--ds-term-panel);
   --term-border: var(--ds-term-border);

@@ -1,18 +1,7 @@
-/* 空态提示在会话区垂直居中；发出首条消息后整块移除。 */
+/* 空态填满现有会话滚动区；图文尺寸与终端工作区共用，不影响下方输入器。 */
 .emptyState {
   display: flex;
   min-height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px 12px;
-  text-align: center;
-}
-
-.emptyState h3 {
-  color: var(--term-text);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .messageList {

@@ -97,6 +97,14 @@
   --ds-bg-elevated: #fff;
   --ds-bg-selected: #e6eaf0;
 
+  /* 空态插画保留设计稿的双色层次，不随独立终端配色切换。 */
+  --ds-empty-illustration-surface: #fff;
+  --ds-empty-illustration-terminal-tint: #eff5fd;
+  --ds-empty-illustration-chat-tint: #e2edfd;
+  --ds-empty-illustration-outline: #8e9aaa;
+  --ds-empty-illustration-dot: #8995a6;
+  --ds-empty-illustration-accent: #0969da;
+
   /* ---- Overlay / Scrim ---- */
   --ds-overlay: rgb(15 23 42 / 36%);
 
@@ -937,6 +945,14 @@
   /* 浮层：比主背景略亮的深色面（菜单 / 弹窗面板） */
   --ds-bg-elevated: #21262d;
   --ds-bg-selected: #2d333b;
+
+  /* 空态插画深色表面与描边成套覆盖，避免浅色底块突兀。 */
+  --ds-empty-illustration-surface: #202936;
+  --ds-empty-illustration-terminal-tint: #253850;
+  --ds-empty-illustration-chat-tint: #253850;
+  --ds-empty-illustration-outline: #9aa7b8;
+  --ds-empty-illustration-dot: #9aa7b8;
+  --ds-empty-illustration-accent: #58a6ff;
 
   /* Overlay / Scrim */
   --ds-overlay: rgb(0 0 0 / 55%);

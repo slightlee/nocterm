@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
 import { parseModelCatalog, type AiModelOption } from '../model/ai-model-catalog';
-import type { AiProviderId } from '../model/ai-types';
+import { AI_PROVIDERS, type AiProviderId } from '../model/ai-types';
 
 const FRESH_MS = 5 * 60_000;
 const RETRY_MS = 30_000;
@@ -28,6 +28,7 @@ interface CatalogEntry {
   snapshot: CatalogSnapshot;
   refreshAfter: number;
   pending?: Promise<CatalogSnapshot>;
+  forcePending?: Promise<CatalogSnapshot>;
   versionPending?: Promise<void>;
   versionForcePending?: Promise<void>;
   versionRefreshAfter?: number;
@@ -35,6 +36,7 @@ interface CatalogEntry {
 }
 
 const entries = new Map<AiProviderId, CatalogEntry>();
+let allProvidersPending: Promise<void> | undefined;
 
 function storageKey(provider: AiProviderId) {
   return 'nocterm.ai.discovered-models.' + provider;
@@ -116,7 +118,16 @@ export function refreshModelCatalog(
   options: { force?: boolean } = {}
 ): Promise<CatalogSnapshot> {
   const entry = getEntry(provider);
-  if (entry.pending) return entry.pending;
+  if (entry.pending) {
+    if (!options.force) return entry.pending;
+    // 手动检测必须包含点击后的重新读取；串行补做一次，避免复用更新前已启动的目录探测。
+    entry.forcePending ??= entry.pending
+      .then(() => refreshModelCatalog(provider, { force: true }))
+      .finally(() => {
+        entry.forcePending = undefined;
+      });
+    return entry.forcePending;
+  }
   // 兼容性由同一次后端探测确定；未知版本和失败结果也必须遵守冷却时间。
   if (!options.force && Date.now() < entry.refreshAfter) return Promise.resolve(entry.snapshot);
   entry.pending = invoke<unknown>('ai_provider_models', { provider })
@@ -192,4 +203,20 @@ export function refreshProviderVersion(provider: AiProviderId, force = false): P
       entry.listeners.forEach((listener) => listener());
     });
   return entry.versionPending;
+}
+
+/** 页面级检测始终覆盖所有 Agent，与选中项、启停和排序无关；失败沿用各 Agent 的错误快照。 */
+export function refreshAllProviders(): Promise<void> {
+  // 页面切换或重复触发仍共享整轮检测，直到最慢的目录与版本探测结束才允许下一轮。
+  allProvidersPending ??= Promise.all(
+    AI_PROVIDERS.flatMap(({ id }) => [
+      refreshModelCatalog(id, { force: true }),
+      refreshProviderVersion(id, true),
+    ])
+  )
+    .then(() => undefined)
+    .finally(() => {
+      allProvidersPending = undefined;
+    });
+  return allProvidersPending;
 }
