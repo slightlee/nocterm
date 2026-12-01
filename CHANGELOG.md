@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0-beta.5](https://github.com/slightlee/nocterm/compare/v0.3.0-beta.4...v0.3.0-beta.5) (2026-12-01)
+
+
+### Features
+
+* add configurable AI agent models ([#137](https://github.com/slightlee/nocterm/issues/137)) ([60ba37a](https://github.com/slightlee/nocterm/commit/60ba37a4322569e2f5b10df9a56ff5eccd9f6ab8))
+* persist and restore native AI provider sessions ([5205c11](https://github.com/slightlee/nocterm/commit/5205c11ea14d00d9c2f998425317848e5b301fd0)), closes [#139](https://github.com/slightlee/nocterm/issues/139)
+
+
+### Bug Fixes
+
+* refine agent refresh and workspace empty states ([#148](https://github.com/slightlee/nocterm/issues/148)) ([1d87f7f](https://github.com/slightlee/nocterm/commit/1d87f7fd1a432ebc36935de6b5e12bda2dce31ac))
+* refresh all agent versions ([#146](https://github.com/slightlee/nocterm/issues/146)) ([aa8fe26](https://github.com/slightlee/nocterm/commit/aa8fe265b9f26abb3af9b79e497406582dc24863)), closes [#145](https://github.com/slightlee/nocterm/issues/145)
+* use application icon for Windows uninstaller ([#135](https://github.com/slightlee/nocterm/issues/135)) ([626fc8d](https://github.com/slightlee/nocterm/commit/626fc8d1d344d349b289a27427de77e9a37f30f8))
+
 ## [0.3.0-beta.4](https://github.com/slightlee/nocterm/compare/v0.3.0-beta.3...v0.3.0-beta.4) (2026-11-20)
 
 
