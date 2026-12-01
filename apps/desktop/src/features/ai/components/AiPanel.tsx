@@ -1,4 +1,5 @@
 import { useTerminalStore } from '../../terminal';
+import { resolveAiEmptyState } from '../model/ai-panel-view-model';
 import {
   useAiPanelController,
   type AiPanelControllerInput,
@@ -204,6 +205,13 @@ export function AiPanel({
       <div className={styles.conversation}>
         <AiConversationView
           approvalSubmitting={activeTask?.approvalSubmitting ?? false}
+          emptyState={resolveAiEmptyState({
+            activeSessionStatus,
+            activeView,
+            targetReady,
+            targetUnavailableMessage,
+            viewingHistory: Boolean(activeConversation && !viewingCurrentTarget),
+          })}
           lastUserMessageId={lastUserMessageId}
           messages={messages}
           notice={visibleNotice}
@@ -262,7 +270,7 @@ export function AiPanel({
             ? '当前终端的另一会话正在执行，请从历史会话中返回任务。'
             : providerChangePending
               ? '正在更新会话…'
-              : !viewingCurrentTarget || !targetReady
+              : !targetReady && messages.length > 0
                 ? targetUnavailableMessage
                 : undefined
         }

@@ -4,6 +4,7 @@ import type { AiConversation } from './ai-store';
 import type { TerminalSession } from '../../terminal';
 import {
   resolveAiContextBar,
+  resolveAiEmptyState,
   resolveFallbackQuestion,
   resolveTargetUnavailableMessage,
   resolveVisibleNotice,
@@ -84,7 +85,7 @@ describe('ai panel context bar', () => {
       viewingCurrentTarget: true,
     });
     expect(result.status).toBe('connected');
-    expect(result.text).toBe('已连接 本地 A，可分析命令、日志与报错');
+    expect(result.text).toBe('已连接 · 本地 A');
   });
 
   it('separates connecting, error and idle copy', () => {
@@ -105,7 +106,71 @@ describe('ai panel context bar', () => {
     ).toContain('恢复连接');
     expect(
       resolveAiContextBar({ ...base, activeSession: null, activeSessionStatus: 'idle' }).text
-    ).toContain('连接终端后');
+    ).toBe('未连接终端');
+  });
+});
+
+describe('ai panel empty state', () => {
+  const base = {
+    activeSessionStatus: 'idle',
+    activeView: 'terminal' as const,
+    targetReady: false,
+    targetUnavailableMessage: '请先连接本地终端或远程服务器',
+    viewingHistory: false,
+  };
+
+  it('shows the design copy before a terminal is opened', () => {
+    expect(resolveAiEmptyState(base)).toEqual({
+      title: '连接终端后开始对话',
+      description: '打开本地终端或连接远程服务器',
+    });
+  });
+
+  it('invites a question only when the current terminal target is ready', () => {
+    expect(
+      resolveAiEmptyState({ ...base, activeSessionStatus: 'connected', targetReady: true })
+    ).toEqual({
+      title: '我能帮你做什么？',
+      description: '告诉我你想完成的任务',
+    });
+  });
+
+  it.each([
+    ['connecting', '终端连接中', '终端连接完成后才能发送请求'],
+    ['error', '恢复终端连接后继续', '请先恢复终端连接'],
+    ['closed', '恢复终端连接后继续', '当前终端不可用'],
+  ])('preserves the unavailable reason for %s terminals', (activeSessionStatus, title, reason) => {
+    expect(
+      resolveAiEmptyState({ ...base, activeSessionStatus, targetUnavailableMessage: reason })
+    ).toEqual({
+      title,
+      description: reason,
+    });
+  });
+
+  it('does not describe file views or read-only history as disconnected terminals', () => {
+    expect(
+      resolveAiEmptyState({
+        ...base,
+        activeView: 'sftp',
+        targetUnavailableMessage: '文件会话暂未接入 AI 执行上下文',
+      })
+    ).toEqual({
+      title: '切换到终端后开始对话',
+      description: '文件会话暂未接入 AI 执行上下文',
+    });
+    // 历史查看的目标提示优先于当前标签类型，与现有发送守卫保持一致。
+    expect(
+      resolveAiEmptyState({
+        ...base,
+        activeView: 'sftp',
+        viewingHistory: true,
+        targetUnavailableMessage: '旧版历史没有终端绑定，只可查看',
+      })
+    ).toEqual({
+      title: '当前会话仅可查看',
+      description: '旧版历史没有终端绑定，只可查看',
+    });
   });
 });
 

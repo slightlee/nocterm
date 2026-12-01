@@ -128,7 +128,7 @@ p {
 }
 
 .contextStatusConnected {
-  background: var(--term-green);
+  background: var(--term-blue);
 }
 
 .contextStatusConnecting {

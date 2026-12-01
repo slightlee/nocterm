@@ -1,5 +1,7 @@
 import { Fragment, useId, useState } from 'react';
 
+import { WorkspaceEmptyState } from '../../../shared/components/WorkspaceEmptyState';
+
 import {
   executionModeLabel,
   executionPhaseLabel,
@@ -25,6 +27,7 @@ interface AiConversationViewProps {
   pendingApproval: AiToolApprovalEvent | null;
   approvalSubmitting: boolean;
   notice: string | null;
+  emptyState: { title: string; description: string };
   lastUserMessageId?: string;
   onRetry: () => void;
   onResolveApproval: (approved: boolean) => void;
@@ -167,13 +170,18 @@ export function AiConversationView({
   pendingApproval,
   approvalSubmitting,
   notice,
+  emptyState,
   onRetry,
   onResolveApproval,
 }: AiConversationViewProps) {
   if (messages.length === 0) {
     return (
-      <div className={styles.emptyState}>
-        <h3>我能帮你做什么？</h3>
+      <div aria-atomic="true" aria-live="polite" className={styles.emptyState} role="status">
+        <WorkspaceEmptyState
+          illustration="ai"
+          title={emptyState.title}
+          description={emptyState.description}
+        />
       </div>
     );
   }

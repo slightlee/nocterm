@@ -208,7 +208,11 @@ export function AppShell() {
           <div
             className={`${styles.terminalWorkspace} ${connectionRoute ? '' : styles.hiddenWorkspace}`}
           >
-            <TerminalWorkspace onAddSelectionToAi={addTerminalSelectionToAi} />
+            <TerminalWorkspace
+              aiOpen={aiOpen}
+              onAddSelectionToAi={addTerminalSelectionToAi}
+              sidebarCollapsed={sidebarCollapsed}
+            />
           </div>
           {/* 首次进入文件页后常驻；切换路由只隐藏，不销毁文件浏览和 CodeMirror 状态。 */}
           {sftpMounted ? (
