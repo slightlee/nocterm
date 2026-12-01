@@ -51,7 +51,7 @@ Grab the latest build from [GitHub Releases](https://github.com/slightlee/nocter
 | Windows x64       | `Nocterm_<version>_windows_x86_64-setup.exe` |
 
 > [!NOTE]
-> Read the release notes before installing to confirm the release channel and signing status, and verify the package with the matching `.sha256` file. Pre-release builds are for testing only.
+> Read the release notes before installing to confirm the release channel and signing status, and check the package SHA-256 displayed on the release page. Pre-release builds are for testing only.
 > The AI panel uses your locally installed and signed-in `codex` / `claude` / `grok` CLI (Grok ≥ 1.0.34). Nocterm does not install or sign in to providers for you.
 
 ## 🚀 Development

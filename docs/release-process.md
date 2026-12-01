@@ -184,7 +184,7 @@ macOS 的 Tauri DMG 使用运行时架构命名（`aarch64`、`x64`），不直�
 corepack pnpm release:build:macos
 ```
 
-脚本从根 `package.json` 读取产品版本，只接受宿主原生架构（Apple Silicon 生成 aarch64，Intel 生成 x86_64），精确删除当前版本的旧 DMG 源文件、规范副本和校验文件，再执行 Tauri 构建。只有构建成功且新源文件存在、非空时，才会在 `target/release/artifacts/` 生成符合上述命名规则的 DMG 副本和同名 `.sha256` 校验文件；未显式指定时最低运行版本固定为 macOS 14.0，与 CI 一致。脚本当前只接受本机 macOS aarch64 与 x86_64 产物；新增架构时必须先在对应平台验证 Tauri 原始命名和安装行为。
+脚本从根 `package.json` 读取产品版本，只接受宿主原生架构（Apple Silicon 生成 aarch64，Intel 生成 x86_64），精确删除当前版本的旧 DMG 源文件和规范副本，再执行 Tauri 构建。只有构建成功且新源文件存在、非空时，才会在 `target/release/artifacts/` 生成符合上述命名规则的 DMG 副本，并在日志中打印其 SHA-256；不再生成 `.sha256` 附加文件。未显式指定时最低运行版本固定为 macOS 14.0，与 CI 一致。脚本当前只接受本机 macOS aarch64 与 x86_64 产物；新增架构时必须先在对应平台验证 Tauri 原始命名和安装行为。
 
 DMG 构建子进程设置 `TAURI_BUNDLER_DMG_IGNORE_CI=true`，保留 `CI` 环境标记，同时让 Tauri 在 CI 中执行 Finder 布局脚本并写入 `.DS_Store`。`tauri.conf.json` 显式固定安装窗口为 660×400 逻辑点，App 在左、Applications 在右，图标使用当前 Tauri 的默认 128 点大小。本机与两个 macOS Runner 共用此路径；Finder 自动化失败时构建必须失败，不以跳过布局作为降级方案。分发前按 `docs/testing.md` 的 DMG 检查核对实际产物。
 
@@ -194,9 +194,9 @@ Tauri 的 Windows NSIS 默认文件名使用 `x64`，不直接作为发布产物
 corepack pnpm release:build:windows
 ```
 
-脚本从根 `package.json` 读取产品版本，精确删除当前版本的旧 NSIS 源文件、规范副本和校验文件，再执行 Tauri 构建。只有构建成功且新源文件存在、非空时，才会在 `target/release/artifacts/` 生成符合上述命名规则的 NSIS 副本和同名 `.sha256` 校验文件。脚本当前只接受本机 Windows x64 产物；新增架构时必须先在对应平台验证 Tauri 原始命名和安装行为。MSI 安装包为潜在演进产物，当前未构建；引入前必须先修订本文档并验证安装行为。
+脚本从根 `package.json` 读取产品版本，精确删除当前版本的旧 NSIS 源文件和规范副本，再执行 Tauri 构建。只有构建成功且新源文件存在、非空时，才会在 `target/release/artifacts/` 生成符合上述命名规则的 NSIS 副本，并在日志中打印其 SHA-256；不再生成 `.sha256` 附加文件。脚本当前只接受本机 Windows x64 产物；新增架构时必须先在对应平台验证 Tauri 原始命名和安装行为。MSI 安装包为潜在演进产物，当前未构建；引入前必须先修订本文档并验证安装行为。
 
-推送有效发布 Tag 后，`.github/workflows/release.yml` 从 Tag 解引用后的固定提交构建三个原生产物：在 `macos-15` ARM64 Runner 通过 `pnpm release:build:macos` 构建 macOS aarch64 DMG，在 `macos-15-intel` Runner 通过同一脚本构建 macOS x86_64 DMG，并在 `windows-latest` 通过 `pnpm release:build:windows` 构建 Windows x86_64 NSIS。macOS x86_64 产物依赖 `macos-15-intel` Runner；该 Runner 出现退役公告时，必须在停止交付前评估替代方案（自有 Intel 设备构建，或声明停止 x86_64 分发并公告），不得静默下线。两个 macOS 构建都将最低运行版本固定为 macOS 14.0；Runner 系统版本只描述构建环境，不代表安装包只能在 macOS 15 运行。工作流创建或复用同 Tag 的 Draft Release，上传三个安装包及各自的 `.sha256`，最后核对六个资产齐全。验证成功后，工作流还会校验发布 Pull Request 的标题与合并提交，并将其 Release Please 标签从 `autorelease: pending` 切换为 `autorelease: tagged`；构建或资产验证失败时不得提前修改标签。自动化只准备 Draft，不公开发布；任一平台失败时 Draft 保持不可见，修复后可重跑并安全覆盖同名资产。
+推送有效发布 Tag 后，`.github/workflows/release.yml` 从 Tag 解引用后的固定提交构建三个原生产物：在 `macos-15` ARM64 Runner 通过 `pnpm release:build:macos` 构建 macOS aarch64 DMG，在 `macos-15-intel` Runner 通过同一脚本构建 macOS x86_64 DMG，并在 `windows-latest` 通过 `pnpm release:build:windows` 构建 Windows x86_64 NSIS。macOS x86_64 产物依赖 `macos-15-intel` Runner；该 Runner 出现退役公告时，必须在停止交付前评估替代方案（自有 Intel 设备构建，或声明停止 x86_64 分发并公告），不得静默下线。两个 macOS 构建都将最低运行版本固定为 macOS 14.0；Runner 系统版本只描述构建环境，不代表安装包只能在 macOS 15 运行。工作流创建或复用同 Tag 的 Draft Release，上传三个安装包，最后核对三个资产齐全；GitHub Release 页面会自动展示每个资产的 SHA-256。验证成功后，工作流还会校验发布 Pull Request 的标题与合并提交，并将其 Release Please 标签从 `autorelease: pending` 切换为 `autorelease: tagged`；构建或资产验证失败时不得提前修改标签。自动化只准备 Draft，不公开发布；任一平台失败时 Draft 保持不可见，修复后可重跑并安全覆盖同名资产。
 
 每次分发至少记录：
 
@@ -246,9 +246,9 @@ corepack pnpm release:build:windows
 4. 确认候选范围已稳定后，使用 Squash merge 合并发布 Pull Request；合并本身不自动生成下一版本 Pull Request；
 5. 等待发布提交对应的 `main` push CI 全部通过，确认发布提交仍为 `chore: prepare v<version>` 或 GitHub Squash 等价形式，且本次变更日志不包含未发布候选的重复内容或失效 Tag 比较链接；任何失败、取消或仍在运行的检查都会阻止创建 Tag；
 6. 获得创建并推送 Tag 的单独授权后，从 `main` 手动运行 `Create Release Tag` 工作流并输入目标版本 Tag；该工作流重新验证远程 `main` 提交、对应成功 CI、版本、发布提交和 Tag 不存在后，创建并推送 annotated Tag；本地手工创建或推送发布 Tag 不再是受支持流程；
-7. 受控工作流推送 Tag 后，自动触发 Tag CI 和 Release 工作流；后者从 Tag 对应提交生成双平台安装包、SHA-256 和 Draft Release，不使用本地旧构建代替；
-8. 等待两个工作流全部通过，核对 Draft 中版本、Tag、提交和六个发布资产一致；自动化失败时修复工作流或代码后重跑，不移动或重建 Tag；
-9. 创建或更新本候选版本的“发布验收”Issue，记录 Tag、Commit、CI Run、六个资产名称与 SHA-256；
+7. 受控工作流推送 Tag 后，自动触发 Tag CI 和 Release 工作流；后者从 Tag 对应提交生成双平台安装包和 Draft Release，不使用本地旧构建代替；
+8. 等待两个工作流全部通过，核对 Draft 中版本、Tag、提交和三个发布资产一致；自动化失败时修复工作流或代码后重跑，不移动或重建 Tag；
+9. 创建或更新本候选版本的“发布验收”Issue，记录 Tag、Commit、CI Run、三个安装包名称与 SHA-256（取自 GitHub Release 页面展示或构建日志）；
 10. 下载 Draft 中的最终安装包，在 macOS、Windows 执行对应冒烟与业务验收，并把真实结果和已知问题写入验收 Issue；
 11. 验收通过并获得最终发布授权后，由仓库维护者公开 Draft；Alpha、Beta、RC 标记为 Pre-release，正式版不得标记为 Pre-release；
 12. 记录发布决定和未验证范围，关闭验收 Issue，并确保 Release Notes 与真实验收证据一致。

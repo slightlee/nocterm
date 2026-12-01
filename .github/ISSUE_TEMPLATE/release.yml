@@ -38,11 +38,8 @@ body:
       description: 记录每个平台和架构的安装包名称、格式及 SHA-256。
       placeholder: |
         - macOS aarch64: <filename> / <sha256>
-        - macOS aarch64 checksum: <filename.sha256>
         - macOS x86_64: <filename> / <sha256>
-        - macOS x86_64 checksum: <filename.sha256>
         - Windows x86_64: <filename> / <sha256>
-        - Windows x86_64 checksum: <filename.sha256>
     validations:
       required: true
 

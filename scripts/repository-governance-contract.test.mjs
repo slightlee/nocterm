@@ -19,7 +19,8 @@ describe('repository governance contract', () => {
     assert.match(releaseTemplate, /^ {4}id: platform_acceptance$/m);
     assert.match(releaseTemplate, /^ {4}id: evidence$/m);
     assert.match(releaseTemplate, /^ {4}id: known_issues$/m);
-    assert.equal(releaseTemplate.match(/checksum: <filename\.sha256>/g)?.length, 3);
+    // 发布产物不附带 .sha256 附加文件；验收 Issue 只记录安装包名称与手工核对的 SHA-256。
+    assert.doesNotMatch(releaseTemplate, /checksum: <filename\.sha256>/);
     assert.match(config, /^blank_issues_enabled: false$/m);
   });
 

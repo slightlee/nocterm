@@ -62,7 +62,7 @@ AI 不以扩大自由命令能力为目标。新增 AI 能力应优先采用结�
 - Codex、Claude Code、Grok 三种本机 Provider；
 - AI 会话目标绑定、后台任务、停止、重试和历史持久化；
 - 四级命令策略、逐次审批、超时撤销和脱敏审计；
-- macOS/Windows CI、版本门禁、Draft Release、DMG/NSIS 和 SHA-256；
+- macOS/Windows CI、版本门禁、Draft Release 和 DMG/NSIS；
 - 终端主题、字体、高亮角色和可读性守卫。
 
 下一阶段不再以“补齐基础功能”为主，而是把这些能力收敛成可信的长期工作区。

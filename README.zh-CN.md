@@ -51,7 +51,7 @@
 | Windows x64       | `Nocterm_<version>_windows_x86_64-setup.exe` |
 
 > [!NOTE]
-> 安装前请阅读 Release Notes 确认发布通道与签名状态，并用同名 `.sha256` 文件核对安装包；预发布版本只用于其说明声明的测试范围。
+> 安装前请阅读 Release Notes 确认发布通道与签名状态，并在 Release 页面核对安装包的 SHA-256；预发布版本只用于其说明声明的测试范围。
 > AI 面板按需使用本机已登录的 `codex` / `claude` / `grok` CLI（Grok ≥ 1.0.34），Nocterm 不代装、不代登录。
 
 ## 🚀 本地开发
