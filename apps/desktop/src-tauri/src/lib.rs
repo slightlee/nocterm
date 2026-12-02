@@ -123,6 +123,8 @@ pub fn run() {
             commands::settings::settings_app_theme_set,
             commands::settings::settings_terminal_appearance_get,
             commands::settings::settings_terminal_appearance_set,
+            commands::settings::settings_privacy_mode_get,
+            commands::settings::settings_privacy_mode_set,
             commands::local_terminal::local_terminal_open,
             commands::local_terminal::local_terminal_write,
             commands::local_terminal::local_terminal_resize,

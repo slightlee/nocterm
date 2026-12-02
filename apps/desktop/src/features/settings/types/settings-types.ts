@@ -52,3 +52,7 @@ export interface SettingsError {
   message: string;
   retryable: boolean;
 }
+
+export interface PrivacyModeResponse {
+  enabled: boolean;
+}
