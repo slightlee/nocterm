@@ -4,6 +4,7 @@ import type { SftpSession } from '../../sftp';
 import type { TerminalSession, TerminalSessionId, TerminalStatus } from '../../terminal';
 import { ContextMenu, type ContextMenuItem } from '../../../shared/components/ContextMenu';
 import { getConnectionIconOption } from '../model/connection-icons';
+import { formatEndpoint, maskHost } from '../model/host-masking';
 import { isConnectionReady, resolveConnectionIndicator } from '../model/connection-list-model';
 import type { ConnectionDropPosition } from '../model/use-connection-drag-sort';
 import type { ConnectionProfile } from '../types/connection-types';
@@ -34,6 +35,8 @@ interface ConnectionItemProps {
   dropPosition?: ConnectionDropPosition | null;
   onDragPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
   dragging: boolean;
+  /** 隐私模式：列表与提示中的主机地址按网段打码，不影响连接与复制地址。 */
+  privacyMode: boolean;
   connectionStatus?: 'idle' | 'connecting' | 'connected' | 'closed' | 'error';
   connectionError?: string | null;
 }
@@ -61,10 +64,19 @@ export function ConnectionItem({
   dropPosition,
   onDragPointerDown,
   dragging,
+  privacyMode,
   connectionStatus,
   connectionError,
 }: ConnectionItemProps) {
   const icon = getConnectionIconOption(connection.icon);
+  // 显示与 tooltip 同源走 formatEndpoint，保证打码行为一致；复制地址仍使用真实 host。
+  const shownHost = privacyMode ? maskHost(connection.host) : connection.host;
+  const endpointTitle = formatEndpoint(
+    connection.username,
+    connection.host,
+    connection.port,
+    privacyMode
+  );
   const connecting = connectionStatus === 'connecting';
   const ready = isConnectionReady(connection);
   const indicator = resolveConnectionIndicator(connection, connectionStatus, connectionError);
@@ -149,7 +161,7 @@ export function ConnectionItem({
           onOpen();
         }}
         onPointerDown={onDragPointerDown}
-        title={`${connection.name}\n${connection.username}@${connection.host}:${connection.port}${connectionError ? `\n${connectionError}` : ''}`}
+        title={`${connection.name}\n${endpointTitle}${connectionError ? `\n${connectionError}` : ''}`}
         type="button"
       >
         <span className={`${styles.iconContainer} ${styles[icon.color]}`} aria-label={icon.label}>
@@ -163,7 +175,7 @@ export function ConnectionItem({
             <span className={styles.endpoint}>
               <span className={styles.endpointUser}>{connection.username}</span>
               <span className={styles.endpointAt}>@</span>
-              <span className={styles.endpointHost}>{connection.host}</span>
+              <span className={styles.endpointHost}>{shownHost}</span>
               <span className={styles.endpointPort}>{connection.port}</span>
             </span>
           )}
@@ -210,7 +222,7 @@ export function ConnectionItem({
           }}
           onDoubleClick={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
-          title={`打开终端 · ${connection.username}@${connection.host}:${connection.port}`}
+          title={`打开终端 · ${endpointTitle}`}
           type="button"
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -227,7 +239,7 @@ export function ConnectionItem({
           }}
           onDoubleClick={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
-          title={`打开或切回文件管理 · ${connection.username}@${connection.host}:${connection.port}`}
+          title={`打开或切回文件管理 · ${endpointTitle}`}
           type="button"
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">

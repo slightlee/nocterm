@@ -95,9 +95,10 @@ export function useConnections() {
         // 凭据写入失败时回滚刚创建的连接，避免留下无法使用的半成品资料。
         await deleteConnectionRequest(createdId).catch(() => undefined);
       }
-      const normalized = normalizeConnectionError(error);
-      setState((current) => ({ ...current, saving: false, error: normalized }));
-      throw normalized;
+      // 新建/编辑的错误只显示在对话框里（submitError）；写入 store 会让
+      // 侧栏在服务器列表上方重复渲染同一条错误，看起来像列表本身出了问题。
+      setState((current) => ({ ...current, saving: false }));
+      throw normalizeConnectionError(error);
     }
   }, []);
 
@@ -119,9 +120,8 @@ export function useConnections() {
       }));
       return saved;
     } catch (error) {
-      const normalized = normalizeConnectionError(error);
-      setState((current) => ({ ...current, error: normalized }));
-      throw normalized;
+      // 同 create：编辑错误只留在对话框内显示，不再污染侧栏列表的错误位。
+      throw normalizeConnectionError(error);
     }
   }, []);
 

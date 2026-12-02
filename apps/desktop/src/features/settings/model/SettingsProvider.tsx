@@ -5,10 +5,12 @@ import { applyTerminalHighlightConfig } from '../../../shared/lib/highlight-conf
 import { parseHighlightOverrides } from '../../../shared/lib/highlight-roles';
 import {
   getAppTheme,
+  getPrivacyMode,
   getTerminalAppearance,
   normalizeSettingsError,
   setAppTheme,
   setNativeAppTheme,
+  setPrivacyMode,
   setTerminalAppearance,
 } from '../api/settings-client';
 import type { AppTheme, TerminalAppearance } from '../types/settings-types';
@@ -27,6 +29,7 @@ import {
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const persistenceAvailable = isDesktopRuntime();
   const [appTheme, setAppThemeState] = useState<AppTheme>('system');
+  const [privacyMode, setPrivacyModeState] = useState(false);
   const [terminalAppearance, setTerminalAppearanceState] = useState<TerminalAppearance>({
     fontSize: DEFAULT_TERMINAL_FONT_SIZE,
     colorScheme: 'follow_app',
@@ -41,11 +44,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!persistenceAvailable) return;
     let disposed = false;
-    void Promise.all([getAppTheme(), getTerminalAppearance()])
-      .then(([themeResponse, terminalResponse]) => {
+    void Promise.all([getAppTheme(), getTerminalAppearance(), getPrivacyMode()])
+      .then(([themeResponse, terminalResponse, privacyResponse]) => {
         if (disposed) return;
         setAppThemeState(themeResponse.value);
         setTerminalAppearanceState(terminalResponse);
+        setPrivacyModeState(privacyResponse.enabled);
       })
       .catch((reason: unknown) => {
         if (!disposed) setError(normalizeSettingsError(reason).message);
@@ -129,27 +133,48 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [persistenceAvailable, terminalAppearance]
   );
 
+  const updatePrivacyMode = useCallback(
+    async (enabled: boolean) => {
+      setError(null);
+      // 先更新内存让侧栏立即响应；失败时回滚到服务端确认过的旧值。
+      setPrivacyModeState(enabled);
+      if (!persistenceAvailable) return;
+      try {
+        const response = await setPrivacyMode(enabled);
+        setPrivacyModeState(response.enabled);
+      } catch (reason) {
+        setPrivacyModeState(!enabled);
+        setError(normalizeSettingsError(reason).message);
+      }
+    },
+    [persistenceAvailable]
+  );
+
   const value = useMemo(
     () => ({
       appTheme,
       terminalAppearance,
       terminalThemeId,
+      privacyMode,
       loading,
       saving,
       persistenceAvailable,
       error,
       updateAppTheme,
       updateTerminalAppearance,
+      updatePrivacyMode,
     }),
     [
       appTheme,
       error,
       loading,
       persistenceAvailable,
+      privacyMode,
       saving,
       terminalAppearance,
       terminalThemeId,
       updateAppTheme,
+      updatePrivacyMode,
       updateTerminalAppearance,
     ]
   );

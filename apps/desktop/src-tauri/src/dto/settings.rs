@@ -48,3 +48,21 @@ pub struct SetTerminalAppearanceRequest {
     pub highlight_preset: String,
     pub highlight_overrides: String,
 }
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrivacyModeResponse {
+    enabled: bool,
+}
+
+impl From<bool> for PrivacyModeResponse {
+    fn from(enabled: bool) -> Self {
+        Self { enabled }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetPrivacyModeRequest {
+    pub enabled: bool,
+}

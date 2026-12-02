@@ -5,6 +5,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import type {
   AppTheme,
   AppThemeResponse,
+  PrivacyModeResponse,
   SettingsError,
   TerminalAppearance,
 } from '../types/settings-types';
@@ -48,6 +49,16 @@ export function getTerminalAppearance(): Promise<TerminalAppearance> {
 
 export function setTerminalAppearance(request: TerminalAppearance): Promise<TerminalAppearance> {
   return invoke<TerminalAppearance>('settings_terminal_appearance_set', { request });
+}
+
+export function getPrivacyMode(): Promise<PrivacyModeResponse> {
+  return invoke<PrivacyModeResponse>('settings_privacy_mode_get');
+}
+
+export function setPrivacyMode(enabled: boolean): Promise<PrivacyModeResponse> {
+  return invoke<PrivacyModeResponse>('settings_privacy_mode_set', {
+    request: { enabled },
+  });
 }
 
 /** 外部地址统一交给系统默认浏览器，避免在桌面 WebView 内导航离开应用。 */
