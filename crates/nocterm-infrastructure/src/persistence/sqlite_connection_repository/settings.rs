@@ -24,6 +24,16 @@ impl SettingsRepository for SqliteConnectionRepository {
         self.set_setting_value("app_theme", theme.as_str())
     }
 
+    fn privacy_mode(&self) -> Result<Option<bool>, SettingsRepositoryError> {
+        self.setting_value("privacy_mode")?
+            .map(|value| Ok(value == "1"))
+            .transpose()
+    }
+
+    fn set_privacy_mode(&self, enabled: bool) -> Result<(), SettingsRepositoryError> {
+        self.set_setting_value("privacy_mode", if enabled { "1" } else { "0" })
+    }
+
     fn terminal_font_size(&self) -> Result<Option<u8>, SettingsRepositoryError> {
         self.setting_value("terminal_font_size")?
             .map(|value| value.parse::<u8>().map_err(settings_error))
@@ -129,6 +139,14 @@ mod tests {
         let repository = SqliteConnectionRepository::open_in_memory().expect("open database");
 
         assert_eq!(repository.app_theme().expect("read default"), None);
+        assert_eq!(repository.privacy_mode().expect("read default"), None);
+        repository
+            .set_privacy_mode(true)
+            .expect("save privacy mode");
+        assert_eq!(
+            repository.privacy_mode().expect("read saved privacy"),
+            Some(true)
+        );
         repository
             .set_app_theme(AppTheme::Dark)
             .expect("save application theme");

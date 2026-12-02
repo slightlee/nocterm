@@ -52,6 +52,21 @@ impl SettingsService {
             .map_err(|_| AppError::new("SETTINGS_READ_FAILED", "读取应用设置失败", true))
     }
 
+    /// 隐私模式默认关闭：打码属于显示层偏好，不影响真实连接。
+    pub fn privacy_mode(&self) -> Result<bool, AppError> {
+        self.repository
+            .privacy_mode()
+            .map(|enabled| enabled.unwrap_or(false))
+            .map_err(|_| AppError::new("SETTINGS_READ_FAILED", "读取应用设置失败", true))
+    }
+
+    pub fn set_privacy_mode(&self, enabled: bool) -> Result<bool, AppError> {
+        self.repository
+            .set_privacy_mode(enabled)
+            .map_err(|_| AppError::new("SETTINGS_WRITE_FAILED", "保存应用设置失败", true))?;
+        Ok(enabled)
+    }
+
     pub fn set_app_theme(&self, value: &str) -> Result<AppTheme, AppError> {
         let theme = AppTheme::parse(value)
             .map_err(|error| AppError::new(error.code, error.message, false))?;
@@ -134,6 +149,7 @@ mod tests {
     #[derive(Default)]
     struct FakeSettingsRepository {
         theme: Mutex<Option<AppTheme>>,
+        privacy_mode: Mutex<Option<bool>>,
         font_size: Mutex<Option<u8>>,
         color_scheme: Mutex<Option<TerminalColorScheme>>,
         highlight_preset: Mutex<Option<HighlightPreset>>,
@@ -147,6 +163,15 @@ mod tests {
 
         fn set_app_theme(&self, theme: AppTheme) -> Result<(), SettingsRepositoryError> {
             *self.theme.lock().expect("theme lock") = Some(theme);
+            Ok(())
+        }
+
+        fn privacy_mode(&self) -> Result<Option<bool>, SettingsRepositoryError> {
+            Ok(*self.privacy_mode.lock().expect("privacy mode lock"))
+        }
+
+        fn set_privacy_mode(&self, enabled: bool) -> Result<(), SettingsRepositoryError> {
+            *self.privacy_mode.lock().expect("privacy mode lock") = Some(enabled);
             Ok(())
         }
 
@@ -202,6 +227,18 @@ mod tests {
             AppTheme::Dark
         );
         assert_eq!(service.app_theme().expect("saved theme"), AppTheme::Dark);
+    }
+
+    #[test]
+    fn defaults_privacy_mode_to_off_and_persists_toggles() {
+        let repository = Arc::new(FakeSettingsRepository::default());
+        let service = SettingsService::new(repository);
+
+        assert!(!service.privacy_mode().expect("default privacy mode"));
+        assert!(service.set_privacy_mode(true).expect("enable privacy"));
+        assert!(service.privacy_mode().expect("enabled privacy mode"));
+        assert!(!service.set_privacy_mode(false).expect("disable privacy"));
+        assert!(!service.privacy_mode().expect("disabled privacy mode"));
     }
 
     #[test]

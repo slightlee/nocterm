@@ -295,6 +295,9 @@ impl Error for SettingsValidationError {}
 pub trait SettingsRepository: Send + Sync {
     fn app_theme(&self) -> Result<Option<AppTheme>, SettingsRepositoryError>;
     fn set_app_theme(&self, theme: AppTheme) -> Result<(), SettingsRepositoryError>;
+    /// 隐私模式只影响列表与提示的地址展示，与真实连接行为无关。
+    fn privacy_mode(&self) -> Result<Option<bool>, SettingsRepositoryError>;
+    fn set_privacy_mode(&self, enabled: bool) -> Result<(), SettingsRepositoryError>;
     fn terminal_font_size(&self) -> Result<Option<u8>, SettingsRepositoryError>;
     fn terminal_color_scheme(&self)
     -> Result<Option<TerminalColorScheme>, SettingsRepositoryError>;

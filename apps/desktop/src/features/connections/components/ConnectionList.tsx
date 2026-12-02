@@ -20,6 +20,7 @@ import {
 } from '../model/connection-list-model';
 import type { ConnectionProfile } from '../types/connection-types';
 import { useTerminalStore, type TerminalSession, type TerminalSessionId } from '../../terminal';
+import { useSettings } from '../../settings';
 import styles from './ConnectionList.module.css';
 import { onConnectionDialogRequested } from '../model/connection-events';
 import {
@@ -60,6 +61,7 @@ export function ConnectionList({ mode = 'terminal' }: { mode?: 'terminal' | 'sft
     reload,
   } = useConnections();
   const openConnection = useTerminalStore((state) => state.openConnection);
+  const { privacyMode, updatePrivacyMode } = useSettings();
   const openLocalSession = useTerminalStore((state) => state.openLocalSession);
   const activateRecentConnection = useTerminalStore((state) => state.activateRecentConnection);
   const activateTerminalSession = useTerminalStore((state) => state.activateConnection);
@@ -329,6 +331,22 @@ export function ConnectionList({ mode = 'terminal' }: { mode?: 'terminal' | 'sft
               </svg>
             ),
           },
+          'separator',
+          {
+            // 双态眼睛图标即状态：睁开 = 地址可见，划线 = 地址已隐藏。
+            label: '隐私模式',
+            title: privacyMode
+              ? '隐私模式已开启，服务器地址已隐藏，点击关闭'
+              : '隐藏列表中的服务器地址，不影响连接与复制地址',
+            onSelect: () => void updatePrivacyMode(!privacyMode),
+            icon: (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                <circle cx="12" cy="12" r="2.5" />
+                {privacyMode ? <path d="m4 4 16 16" /> : null}
+              </svg>
+            ),
+          },
         ]}
       >
         <div className={styles.scrollContent}>
@@ -496,6 +514,7 @@ export function ConnectionList({ mode = 'terminal' }: { mode?: 'terminal' | 'sft
                     fileSession={sftpSessionsByConnectionId.get(String(connection.id)) ?? null}
                     filesActive={mode === 'sftp' && activeSftpId === String(connection.id)}
                     dragging={draggingConnectionId === connection.id}
+                    privacyMode={privacyMode}
                     dropPosition={
                       connectionDropTarget?.connectionId === connection.id
                         ? connectionDropTarget.position

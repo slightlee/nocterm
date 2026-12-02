@@ -3,7 +3,10 @@ use tauri::State;
 use crate::{
     dto::{
         error::ErrorResponse,
-        settings::{AppThemeResponse, SetTerminalAppearanceRequest, TerminalAppearanceResponse},
+        settings::{
+            AppThemeResponse, PrivacyModeResponse, SetPrivacyModeRequest,
+            SetTerminalAppearanceRequest, TerminalAppearanceResponse,
+        },
     },
     state::AppState,
 };
@@ -40,6 +43,29 @@ pub fn settings_terminal_appearance_get(
         .settings_service()
         .terminal_appearance()
         .map(TerminalAppearanceResponse::from)
+        .map_err(ErrorResponse::from)
+}
+
+#[tauri::command]
+pub fn settings_privacy_mode_get(
+    state: State<'_, AppState>,
+) -> Result<PrivacyModeResponse, ErrorResponse> {
+    state
+        .settings_service()
+        .privacy_mode()
+        .map(PrivacyModeResponse::from)
+        .map_err(ErrorResponse::from)
+}
+
+#[tauri::command]
+pub fn settings_privacy_mode_set(
+    state: State<'_, AppState>,
+    request: SetPrivacyModeRequest,
+) -> Result<PrivacyModeResponse, ErrorResponse> {
+    state
+        .settings_service()
+        .set_privacy_mode(request.enabled)
+        .map(PrivacyModeResponse::from)
         .map_err(ErrorResponse::from)
 }
 
