@@ -24,10 +24,9 @@
   display: flex;
   height: 132px;
   flex-direction: column;
-  background: var(--term-panel);
+  background: transparent;
   border: 1px solid var(--term-border);
   border-radius: 11px;
-  box-shadow: var(--shadow-sm);
 }
 
 .composer textarea {
