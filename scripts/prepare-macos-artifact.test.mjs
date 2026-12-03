@@ -113,7 +113,7 @@ describe('macOS release artifact', () => {
     try {
       mkdirSync(sourceDirectory, { recursive: true });
       mkdirSync(outputDirectory, { recursive: true });
-      for (const path of [sourcePath, artifactPath, `${artifactPath}.sha256`, unrelatedPath]) {
+      for (const path of [sourcePath, artifactPath, unrelatedPath]) {
         writeFileSync(path, 'stale');
       }
 
@@ -133,7 +133,6 @@ describe('macOS release artifact', () => {
 
       assert.equal(existsSync(sourcePath), false);
       assert.equal(existsSync(artifactPath), false);
-      assert.equal(existsSync(`${artifactPath}.sha256`), false);
       assert.equal(existsSync(unrelatedPath), true);
     } finally {
       rmSync(directory, { recursive: true, force: true });
@@ -162,10 +161,8 @@ describe('macOS release artifact', () => {
       assert.deepEqual(readFileSync(result.artifactPath), freshContent);
       assert.equal(result.sourceSize, freshContent.length);
       assert.equal(result.checksum, expectedChecksum);
-      assert.equal(
-        readFileSync(result.checksumPath, 'utf8'),
-        `${expectedChecksum}  ${result.artifactName}\n`
-      );
+      // 产物只上传安装包本体，不生成同名 .sha256 附加文件。
+      assert.equal(existsSync(`${result.artifactPath}.sha256`), false);
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }

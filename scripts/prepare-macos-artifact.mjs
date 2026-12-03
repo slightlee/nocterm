@@ -1,15 +1,7 @@
 /* global console, process */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -41,19 +33,17 @@ function resolveMacosSourceArchitecture(architecture) {
   return mapped.source;
 }
 
-/** 保留 Tauri 原始输出，并把可分发副本与校验和统一收口到 artifacts 目录。 */
+/** 保留 Tauri 原始输出，并把可分发副本统一收口到 artifacts 目录；SHA-256 只打印用于验收记录。 */
 export function prepareMacosArtifact({ sourcePath, outputDirectory, version, architecture }) {
   const artifactName = buildMacosArtifactName(version, architecture);
   const artifactPath = resolve(outputDirectory, artifactName);
   mkdirSync(outputDirectory, { recursive: true });
   copyFileSync(sourcePath, artifactPath);
 
-  // 校验和必须基于实际分发副本，避免记录到 Tauri 临时文件的哈希。
+  // 校验和必须基于实际分发副本，避免记录到 Tauri 临时文件的哈希；不再生成 .sha256 附加文件。
   const checksum = createHash('sha256').update(readFileSync(artifactPath)).digest('hex');
-  const checksumPath = `${artifactPath}.sha256`;
-  writeFileSync(checksumPath, `${checksum}  ${artifactName}\n`);
 
-  return { artifactName, artifactPath, checksum, checksumPath };
+  return { artifactName, artifactPath, checksum };
 }
 
 /** 清理精确的当前版本输出，确保构建失败时不会留下可被误发的旧包。 */
@@ -70,10 +60,9 @@ export function buildMacosReleaseArtifact({ repositoryRoot, version, architectur
   );
   const outputDirectory = join(repositoryRoot, 'target', 'release', 'artifacts');
   const artifactPath = join(outputDirectory, artifactName);
-  const checksumPath = `${artifactPath}.sha256`;
 
-  // 只删除当前版本的三个确定文件，不清空 target 或其他版本的审计产物。
-  for (const path of [sourcePath, artifactPath, checksumPath]) rmSync(path, { force: true });
+  // 只删除当前版本的两个确定文件，不清空 target 或其他版本的审计产物。
+  for (const path of [sourcePath, artifactPath]) rmSync(path, { force: true });
 
   try {
     runBuild({ sourcePath });
@@ -158,7 +147,6 @@ export function main() {
   console.log(`Tauri source artifact: ${result.sourcePath} (${result.sourceSize} bytes)`);
   console.log(`macOS release artifact: ${result.artifactPath}`);
   console.log(`SHA-256: ${result.checksum}`);
-  console.log(`Checksum file: ${result.checksumPath}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

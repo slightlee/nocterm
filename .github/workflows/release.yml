@@ -184,18 +184,15 @@ jobs:
       - name: Upload macOS release assets
         run: |
           ARTIFACT_PATH="target/release/artifacts/Nocterm_${RELEASE_VERSION}_macos_${ARTIFACT_ARCH}.dmg"
-          CHECKSUM_PATH="${ARTIFACT_PATH}.sha256"
-          for path in "$ARTIFACT_PATH" "$CHECKSUM_PATH"; do
-            if [ ! -s "$path" ]; then
-              echo "Expected non-empty macOS release asset was not produced: $path" >&2
-              exit 1
-            fi
-          done
+          if [ ! -s "$ARTIFACT_PATH" ]; then
+            echo "Expected non-empty macOS release asset was not produced: $ARTIFACT_PATH" >&2
+            exit 1
+          fi
           if [ "$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" != "true" ]; then
             echo "Release $RELEASE_TAG is no longer a draft; refusing to upload assets." >&2
             exit 1
           fi
-          gh release upload "$RELEASE_TAG" "$ARTIFACT_PATH" "$CHECKSUM_PATH" \
+          gh release upload "$RELEASE_TAG" "$ARTIFACT_PATH" \
             --repo "$GITHUB_REPOSITORY" --clobber
 
   build-windows:
@@ -227,18 +224,15 @@ jobs:
         shell: pwsh
         run: |
           $artifact = "target/release/artifacts/Nocterm_${env:RELEASE_VERSION}_windows_x86_64-setup.exe"
-          $checksum = "$artifact.sha256"
-          foreach ($path in @($artifact, $checksum)) {
-            if (!(Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -eq 0) {
-              throw "Expected non-empty Windows release asset was not produced: $path"
-            }
+          if (!(Test-Path -LiteralPath $artifact) -or (Get-Item -LiteralPath $artifact).Length -eq 0) {
+            throw "Expected non-empty Windows release asset was not produced: $artifact"
           }
           $isDraft = gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY `
             --json isDraft --jq .isDraft
           if ($LASTEXITCODE -ne 0 -or $isDraft -ne "true") {
             throw "Release $env:RELEASE_TAG is no longer a draft; refusing to upload assets."
           }
-          gh release upload $env:RELEASE_TAG $artifact $checksum `
+          gh release upload $env:RELEASE_TAG $artifact `
             --repo $env:GITHUB_REPOSITORY --clobber
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to upload Windows release assets."
@@ -269,11 +263,8 @@ jobs:
           ASSETS="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
           EXPECTED_ASSETS=(
             "Nocterm_${RELEASE_VERSION}_macos_aarch64.dmg"
-            "Nocterm_${RELEASE_VERSION}_macos_aarch64.dmg.sha256"
             "Nocterm_${RELEASE_VERSION}_macos_x86_64.dmg"
-            "Nocterm_${RELEASE_VERSION}_macos_x86_64.dmg.sha256"
             "Nocterm_${RELEASE_VERSION}_windows_x86_64-setup.exe"
-            "Nocterm_${RELEASE_VERSION}_windows_x86_64-setup.exe.sha256"
           )
           for asset in "${EXPECTED_ASSETS[@]}"; do
             if ! grep -Fxq "$asset" <<< "$ASSETS"; then
@@ -281,7 +272,7 @@ jobs:
               exit 1
             fi
           done
-      # Tag 与六个资产均验证成功后，才结束 Release Please 的待发布状态。
+      # Tag 与三个资产均验证成功后，才结束 Release Please 的待发布状态。
       - name: Mark release pull request as tagged
         shell: bash
         run: |
