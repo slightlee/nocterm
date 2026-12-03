@@ -5,4 +5,10 @@ if [ "$branch_name" = "main" ]; then
   exit 1
 fi
 
+# Release-As maintenance declarations are empty commits with no staged files;
+# lint-staged cannot run on them, so let them pass without staged checks.
+if [ -z "$(git diff --cached --name-only)" ]; then
+  exit 0
+fi
+
 pnpm check:staged
