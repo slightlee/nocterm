@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0-rc.1](https://github.com/slightlee/nocterm/compare/v0.3.0-beta.5...v0.3.0-rc.1) (2026-12-03)
+
+
+### Features
+
+* add privacy mode to mask server hosts ([#154](https://github.com/slightlee/nocterm/issues/154)) ([d966d2e](https://github.com/slightlee/nocterm/commit/d966d2ec4e3e5a3e9f6b8d7dbf0abbbef2ad3961))
+
+
+### Bug Fixes
+
+* show connection save errors only in dialog ([#153](https://github.com/slightlee/nocterm/issues/153)) ([5e6dc44](https://github.com/slightlee/nocterm/commit/5e6dc4438eabcea45637f7922c9fae178bb9924e))
+
+
+### Miscellaneous Chores
+
+* declare v0.3.0 rc release ([#158](https://github.com/slightlee/nocterm/issues/158)) ([ceaa063](https://github.com/slightlee/nocterm/commit/ceaa063016e5cc405c60e908ef4a75e4baf71718))
+
 ## [0.3.0-beta.5](https://github.com/slightlee/nocterm/compare/v0.3.0-beta.4...v0.3.0-beta.5) (2026-12-01)
 
 
