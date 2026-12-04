@@ -70,7 +70,6 @@
 .groupName,
 .groupNameInput {
   min-width: 0;
-  flex: 1;
   overflow: hidden;
   font-size: 12px;
   font-weight: 500;
@@ -78,7 +77,13 @@
   white-space: nowrap;
 }
 
+/* 名字不撑满整行，让计数徽章紧跟其后；右侧空间留给分组操作区。 */
+.groupName {
+  flex: 0 1 auto;
+}
+
 .groupNameInput {
+  flex: 1;
   height: 24px;
   padding: 0 6px;
   color: var(--text-primary);
@@ -88,18 +93,14 @@
   outline: none;
 }
 
+/* 计数内联在分组名后：小两号、常规字重、三级灰，仅作提示不抢视觉。 */
 .count {
-  display: flex;
-  width: 22px;
-  height: 22px;
   flex: none;
-  align-items: center;
-  justify-content: center;
+  margin-left: 2px;
   color: var(--text-tertiary);
-  font-size: 12px;
-  font-weight: 600;
-  background: transparent;
-  border-radius: 0;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .moreBtn {
@@ -110,19 +111,30 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+  margin-left: auto;
   color: var(--text-secondary);
   background: transparent;
   border: 0;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  opacity: 0.72;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast);
 }
 
-.moreBtn:hover,
-.moreBtn:focus-visible {
+.moreBtn:hover {
   color: var(--text-primary);
   background: var(--bg-tertiary);
+}
+
+.moreBtn:focus-visible {
   opacity: 1;
+  pointer-events: auto;
+}
+
+.groupHeader:hover .moreBtn {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .moreBtn svg {
