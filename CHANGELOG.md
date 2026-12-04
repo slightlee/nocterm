@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0](https://github.com/slightlee/nocterm/compare/v0.3.0-rc.1...v0.3.0) (2026-12-04)
+
+
+### Features
+
+* show group count inline after group name ([#166](https://github.com/slightlee/nocterm/issues/166)) ([b03a277](https://github.com/slightlee/nocterm/commit/b03a277863e7e9a4b9adce82ed736944c841ab55)), closes [#165](https://github.com/slightlee/nocterm/issues/165)
+
+
+### Bug Fixes
+
+* blend AI composer with panel background ([#164](https://github.com/slightlee/nocterm/issues/164)) ([2f40c27](https://github.com/slightlee/nocterm/commit/2f40c2751ede62726a66d6774a3629a04af83a67)), closes [#162](https://github.com/slightlee/nocterm/issues/162)
+* remove search focus ring in sidebar ([#163](https://github.com/slightlee/nocterm/issues/163)) ([0aa43e2](https://github.com/slightlee/nocterm/commit/0aa43e2b368fa66ecef931ea210a247086aaa9de)), closes [#161](https://github.com/slightlee/nocterm/issues/161)
+
+
+### Miscellaneous Chores
+
+* declare v0.3.0 stable release ([#167](https://github.com/slightlee/nocterm/issues/167)) ([90fe2a7](https://github.com/slightlee/nocterm/commit/90fe2a7c8c3ff26f87ae404480a0cbb59c279640))
+
 ## [0.3.0-rc.1](https://github.com/slightlee/nocterm/compare/v0.3.0-beta.5...v0.3.0-rc.1) (2026-12-03)
 
 
