@@ -878,6 +878,57 @@ mod tests {
     }
 
     #[test]
+    fn switches_from_private_key_to_password_authentication() {
+        let credentials = Arc::new(FakeCredentialStore::default());
+        let service = ConnectionService::with_credential_store(
+            Arc::new(FakeRepository::default()),
+            credentials.clone(),
+        );
+        let created = service
+            .create(CreateConnection {
+                name: "Production".to_string(),
+                host: "server.example.com".to_string(),
+                port: 22,
+                username: "deploy".to_string(),
+                authentication: "private_key".to_string(),
+                group_id: None,
+                remark: None,
+                remote_initial_path: None,
+                icon: None,
+                private_key_path: None,
+            })
+            .expect("create connection");
+
+        // 私钥连接从不写入系统凭据库（只记录文件路径），切换为密码时
+        // 清理旧 `private_key` 条目必须视为已清理，而不是让整个保存回滚。
+        let updated = service
+            .update_with_credential(
+                created.id,
+                CreateConnection {
+                    authentication: "password".to_string(),
+                    name: created.name.clone(),
+                    host: created.host.clone(),
+                    port: created.port,
+                    username: created.username.clone(),
+                    group_id: None,
+                    remark: None,
+                    remote_initial_path: None,
+                    icon: None,
+                    private_key_path: None,
+                },
+                Some(CredentialInput {
+                    kind: "password".to_string(),
+                    secret: "s3cret".to_string(),
+                }),
+            )
+            .expect("switching to password must succeed");
+
+        assert_eq!(updated.authentication, AuthenticationMethod::Password);
+        assert!(credentials.read("1", "password").is_ok());
+        assert!(credentials.read("1", "private_key").is_err());
+    }
+
+    #[test]
     fn refuses_to_write_private_key_content_into_the_credential_store() {
         let credentials = Arc::new(FakeCredentialStore::default());
         let service = ConnectionService::with_credential_store(
